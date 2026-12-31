@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مهامي</title>
+<meta name="claude:search" content="تطبيق قائمة مهام عربي للهاتف. يمكنك إضافة المهام ووضع علامة إنجاز عليها وحذفها، وتبقى محفوظة في المتصفح. To-do list app.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302b;--mut:#5f7771;--acc:#0f766e;--on:#fff;--line:#d3dfdb;--del:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c19;--card:#172824;--ink:#e6f1ee;--mut:#93aba5;--acc:#4fd1c0;--on:#06231f;--line:#284039;--del:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c19;--card:#172824;--ink:#e6f1ee;--mut:#93aba5;--acc:#4fd1c0;--on:#06231f;--line:#284039;--del:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;font-size:18px}
+main{max-width:32rem;margin:auto;padding:24px 16px}
+h1{margin:0;font-size:2.2rem;font-weight:800}
+#count{color:var(--mut);margin:4px 0 20px}
+form{display:flex;gap:8px;margin-bottom:16px}
+input[type=text]{flex:1;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+form button{background:var(--acc);color:var(--on);padding:0 20px;font-weight:800}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:6px 12px}
+li:first-child{border-radius:12px 12px 0 0}
+li:last-child{border-radius:0 0 12px 12px;border:0}
+li:only-child{border-radius:12px}
+label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;min-width:0;overflow-wrap:anywhere}
+input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}
+input:checked+span{text-decoration:line-through;color:var(--mut)}
+li button{background:none;color:var(--del);padding:0 8px}
+#empty{text-align:center;color:var(--mut);padding:40px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>مهامي</h1>
+<p id="count"></p>
+<form id="f">
+<input type="text" id="t" placeholder="اكتب مهمة جديدة" aria-label="مهمة جديدة" autocomplete="off">
+<button>إضافة</button>
+</form>
+<ul id="list"></ul>
+<p id="empty">لا توجد مهام بعد. أضف أول مهمة من الحقل أعلاه.</p>
+<p id="warn" hidden>تعذّر الحفظ في هذا المتصفح، وقد تضيع المهام عند إغلاق الصفحة.</p>
+</main>
+<script>
+const KEY='tasks-v1', $=id=>document.getElementById(id);
+let tasks=[];
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))tasks=d}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks));$('warn').hidden=true}catch(e){$('warn').hidden=false}}
+function render(){
+  $('list').replaceChildren(...tasks.map((task,i)=>{
+    const li=document.createElement('li'),label=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span'),x=document.createElement('button');
+    c.type='checkbox';c.checked=task.done;
+    c.onchange=()=>{task.done=c.checked;save();render()};
+    s.textContent=task.text;s.dir='auto';
+    x.textContent='حذف';x.setAttribute('aria-label','حذف: '+task.text);
+    x.onclick=()=>{tasks.splice(i,1);save();render()};
+    label.append(c,s);li.append(label,x);return li;
+  }));
+  $('empty').hidden=tasks.length>0;
+  $('count').textContent=tasks.length?`المتبقي: ${tasks.filter(t=>!t.done).length} من ${tasks.length}`:'';
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const text=$('t').value.trim();
+  if(!text)return;
+  tasks.unshift({text,done:false});$('t').value='';save();render();
+};
+render();
+</script>
+</body>
+</html>
